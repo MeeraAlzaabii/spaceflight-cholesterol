@@ -48,6 +48,13 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/work -w /work
 The image contains only software; the code comes from this repository and the
 data from NASA OSDR. To build it yourself, see `containers/README.md`.
 
+## Workflow
+
+![Workflow: prepare_counts feeds pca_clustering and dge; dge feeds pathway_analysis](docs/rulegraph.svg)
+
+The analysis steps run by `workflow/Snakefile`. Redraw with
+`pixi run snakemake --rulegraph | pixi exec --spec graphviz dot -Tsvg > docs/rulegraph.svg`.
+
 ## Hardware
 
 A laptop is enough. Measured on a Windows laptop (WSL Ubuntu, one core): the full run takes about 1.5 minutes and peaks at about 1 GB of RAM. Disk: 3.3 GB for the Pixi environment (the first `pixi install` takes several minutes) and under 50 MB for data and results.
