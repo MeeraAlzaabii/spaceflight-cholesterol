@@ -1,6 +1,6 @@
 # spaceflight-cholesterol
 
-[![Reproduce](https://github.com/MeeraAlzaabii/spaceflight-cholesterol/actions/workflows/reproduce.yml/badge.svg)](https://github.com/MeeraAlzaabii/spaceflight-cholesterol/actions/workflows/reproduce.yml)
+[![Reproduce](https://github.com/MeeraAlzaabii/spaceflight-cholesterol/actions/workflows/reproduce.yml/badge.svg)](https://github.com/MeeraAlzaabii/spaceflight-cholesterol/actions/workflows/reproduce.yml) [![DOI](https://zenodo.org/badge/github/1451793977.svg)](https://doi.org/10.5281/zenodo.24728450)
 
 A reproducible reanalysis of NASA GLDS-241 mouse skin RNA-seq: spaceflight vs ground control
 
@@ -101,6 +101,7 @@ Open an issue on this repository, or contact Meera Alzaabi
 
 ## How to cite
 
+Version 1.0.0 is archived on Zenodo: doi:[10.5281/zenodo.24728451](https://doi.org/10.5281/zenodo.24728451).
 See `CITATION.cff`. GitHub shows a "Cite this repository" button for it.
 Please also cite the dataset (doi:10.26030/gfsz-c144).
 
