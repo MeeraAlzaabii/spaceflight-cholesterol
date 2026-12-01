@@ -22,7 +22,10 @@ FROM ghcr.io/prefix-dev/pixi:${PIXI_VERSION} AS build
 ARG ENV_NAME=default
 WORKDIR /opt/project
 COPY pixi.toml pixi.lock ./
+# Bioconductor data packages (org.Mm.eg.db, GO.db) need their post-link scripts
+RUN pixi config set --local run-post-link-scripts insecure
 # --locked: fail if pixi.lock does not match pixi.toml
+
 RUN pixi install --locked --environment ${ENV_NAME}
 # A start script that activates the environment, then runs the command
 RUN pixi shell-hook --environment ${ENV_NAME} --shell bash > /shell-hook.sh \

@@ -29,6 +29,32 @@ pixi run reproduce    # downloads the raw data and rebuilds every result
 `pixi run reproduce` must work on a fresh clone of this repository.
 A GitHub Action (`.github/workflows/reproduce.yml`) checks that on every push.
 
+## Run with Docker (no Pixi needed)
+
+A Docker image with the full software environment, built from `pixi.lock`, is published on the GitHub Container Registry:
+
+```bash
+docker pull ghcr.io/meeraalzaabii/spaceflight-cholesterol@sha256:dde3814acb6e634f3c1b7d552c460e1e87cd23f806f24cee09799cc74e18f1dc
+```
+
+From a clone of this repository, run the whole analysis inside it:
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/work -w /work \
+  ghcr.io/meeraalzaabii/spaceflight-cholesterol@sha256:dde3814acb6e634f3c1b7d552c460e1e87cd23f806f24cee09799cc74e18f1dc \
+  bash -c "python scripts/download_data.py && Rscript scripts/fetch_kegg_gene_sets.R && snakemake --cores 1 && quarto render reports/report.qmd"
+```
+
+The image contains only software; the code comes from this repository and the
+data from NASA OSDR. To build it yourself, see `containers/README.md`.
+
+## Workflow
+
+![Workflow: prepare_counts feeds pca_clustering and dge; dge feeds pathway_analysis](docs/rulegraph.svg)
+
+The analysis steps run by `workflow/Snakefile`. Redraw with
+`pixi run snakemake --rulegraph | pixi exec --spec graphviz dot -Tsvg > docs/rulegraph.svg`.
+
 ## Hardware
 
 A laptop is enough. Measured on a Windows laptop (WSL Ubuntu, one core): the full run takes about 1.5 minutes and peaks at about 1 GB of RAM. Disk: 3.3 GB for the Pixi environment (the first `pixi install` takes several minutes) and under 50 MB for data and results.

@@ -1,0 +1,20 @@
+Name                          Version  Build                     Size  Kind   Source
+bioconductor-annotationdbi    1.68.0   r44hdfd78af_0         4.96 MiB  conda  https://conda.anaconda.org/bioconda
+bioconductor-clusterprofiler  4.14.0   r44hdfd78af_0         1.01 MiB  conda  https://conda.anaconda.org/bioconda
+bioconductor-deseq2           1.46.0   r44he5774e6_1         3.09 MiB  conda  https://conda.anaconda.org/bioconda
+bioconductor-edger            4.4.0    r44h3df3fcb_0         2.80 MiB  conda  https://conda.anaconda.org/bioconda
+bioconductor-gage             2.56.0   r44hdfd78af_0         4.51 MiB  conda  https://conda.anaconda.org/bioconda
+bioconductor-org.mm.eg.db     3.20.0   r44hdfd78af_0         8.84 KiB  conda  https://conda.anaconda.org/bioconda
+bioconductor-pathview         1.46.0   r44hdfd78af_0         2.87 MiB  conda  https://conda.anaconda.org/bioconda
+cffconvert                    2.0.0    pyhd8ed1ab_1         53.68 KiB  conda  https://conda.anaconda.org/conda-forge
+python                        3.13.18  hf47f18c_100_cp313   23.18 MiB  conda  https://conda.anaconda.org/conda-forge
+pyyaml                        6.0.3    py313h45b8176_3     221.32 KiB  conda  https://conda.anaconda.org/conda-forge
+quarto                        1.11.9   h23e621e_0           24.28 MiB  conda  https://conda.anaconda.org/conda-forge
+r-base                        4.4.3    hd767689_12          25.88 MiB  conda  https://conda.anaconda.org/conda-forge
+r-factoextra                  2.2.0    r44hc72bb7e_0         2.01 MiB  conda  https://conda.anaconda.org/conda-forge
+r-ggplot2                     4.0.3    r44h785f33e_0         7.44 MiB  conda  https://conda.anaconda.org/conda-forge
+r-knitr                       1.52     r44hacb3a79_0       980.38 KiB  conda  https://conda.anaconda.org/conda-forge
+r-pheatmap                    1.0.13   r44hc72bb7e_1        91.31 KiB  conda  https://conda.anaconda.org/conda-forge
+r-rmarkdown                   2.32     r44hacb3a79_0         1.99 MiB  conda  https://conda.anaconda.org/conda-forge
+r-yaml                        2.3.12   r44h54b55ab_0       121.97 KiB  conda  https://conda.anaconda.org/conda-forge
+snakemake-minimal             9.27.1   pyhdfd78af_0        869.64 KiB  conda  https://conda.anaconda.org/bioconda
