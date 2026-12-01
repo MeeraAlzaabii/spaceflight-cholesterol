@@ -40,7 +40,7 @@ docker pull ghcr.io/meeraalzaabii/spaceflight-cholesterol@sha256:dde3814acb6e634
 From a clone of this repository, run the whole analysis inside it:
 
 ```bash
-docker run --rm -v "$PWD":/work -w /work \
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/work -w /work \
   ghcr.io/meeraalzaabii/spaceflight-cholesterol@sha256:dde3814acb6e634f3c1b7d552c460e1e87cd23f806f24cee09799cc74e18f1dc \
   bash -c "python scripts/download_data.py && Rscript scripts/fetch_kegg_gene_sets.R && snakemake --cores 1 && quarto render reports/report.qmd"
 ```
