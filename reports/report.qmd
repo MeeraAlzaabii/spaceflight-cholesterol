@@ -11,8 +11,11 @@ author:
 date: today
 format:
   html:
+    theme: cosmo
     embed-resources: true
     toc: true
+    number-sections: true
+    code-tools: true
 execute:
   echo: false
   warning: false
@@ -30,6 +33,8 @@ samples   <- read.delim("../data/processed/samples.tsv")
 variance  <- tab("pca_variance.tsv")
 filtering <- tab("filtering_summary.tsv")
 clusters  <- tab("kmeans_clusters.tsv")
+res_all   <- tab("deseq2_results.tsv")
+
 sig       <- tab("significant_genes.tsv")
 up        <- tab("gage_upregulated_pathways.tsv")
 down      <- tab("gage_downregulated_pathways.tsv")
@@ -49,6 +54,40 @@ skin from `r n_flt` spaceflight and `r n_gc` ground-control mice
 ([doi:10.26030/gfsz-c144](https://doi.org/10.26030/gfsz-c144)). The analysis
 starts from GeneLab's RSEM unnormalized counts table.
 
+## Methods
+
+**Data preparation.** The analysis uses GeneLab's RSEM expected counts. ERCC
+spike-in rows, if present, are removed, and each sample is labelled ground
+control or spaceflight from its name (`_GC_` or `_FLT_`).
+
+**Normalisation.** Genes with too few reads are removed with edgeR's
+`filterByExpr`. Counts are then normalised for library size with TMM and
+converted to log2 counts per million, so that samples can be compared.
+
+**Sample structure.** Principal component analysis (PCA) on the normalised,
+scaled expression summarises each sample by a few components that capture most
+of the variation. K-means (k = `r cfg$analysis$kmeans_k`,
+`r cfg$analysis$kmeans_nstart` random starts, seed `r cfg$analysis$seed`) and
+hierarchical clustering (Euclidean distance, `r cfg$analysis$hclust_method`
+linkage) group the samples using the first two components only, without being
+told their condition.
+
+**Differential expression.** DESeq2 compares spaceflight with ground control
+(ground control is the reference, so a positive log2 fold change means higher in
+spaceflight). It tests every gene with a Wald test and adjusts the p-values for
+testing thousands of genes at once (Benjamini–Hochberg). A gene is called
+significant when its adjusted p-value is below `r cfg$analysis$padj_cutoff` and
+its absolute log2 fold change is above `r cfg$analysis$lfc_cutoff`, that is, it
+at least doubles or halves.
+
+**Pathway analysis.** Gene IDs are converted from Ensembl to Entrez with
+org.Mm.eg.db. GAGE uses the fold changes of all genes to rank KEGG pathways
+that shift up or down as a whole. KEGG enrichment (clusterProfiler, hypergeometric
+test, Benjamini–Hochberg correction, cutoff `r cfg$analysis$enrich_pvalue`) asks
+whether any pathway holds more of the significant genes than expected by chance.
+Both use KEGG mouse gene sets saved once (`r tolower(kegg_info[1])`).
+
+
 ## PCA and clustering
 
 After filtering, `r filtering$genes_after_filter` of
@@ -62,12 +101,18 @@ the variance.
 #| fig-alt: "Scatter plot of samples on the first two principal components, red for ground control and blue for spaceflight."
 knitr::include_graphics(fig("pca.png"))
 ```
+Each point is one mouse. Samples close together have similar overall gene
+expression. If spaceflight changed expression strongly, the red and blue points
+would form two separate groups. In this case they overlap, so spaceflight is not the main source of variation between samples.
 
 ```{r}
 #| label: tbl-kmeans
 #| tbl-cap: "K-means clusters against experimental condition."
 knitr::kable(table(Condition = clusters$condition, Cluster = clusters$cluster))
 ```
+K-means split the samples into two clusters without knowledge of their condition.
+If the clusters matched the conditions, each row would have all its samples in
+one column. Both clusters contain both kinds of mice, which agrees with the PCA.
 
 ```{r}
 #| label: fig-dend
@@ -75,6 +120,9 @@ knitr::kable(table(Condition = clusters$condition, Cluster = clusters$cluster))
 #| fig-alt: "Dendrogram of the samples split into two coloured groups."
 knitr::include_graphics(fig("hierarchical_dendrogram.png"))
 ```
+Each leaf is a sample. Samples joined low in the tree are similar. The height of
+a join is the distance between groups. The two coloured boxes are the tree cut
+into two groups, and they also mix ground-control and spaceflight samples.
 
 ## Differential expression
 
@@ -83,10 +131,12 @@ With padj < `r cfg$analysis$padj_cutoff` and |log2 fold change| >
 
 ```{r}
 #| label: fig-volcano
-#| fig-cap: "Volcano plot: log2 fold change (spaceflight vs ground) against -log10 p-value."
-#| fig-alt: "Volcano-shaped scatter of all genes with significant genes highlighted."
+#| fig-cap: "Volcano plot: log2 fold change (spaceflight vs ground) against -log10 p-value; genes with raw p < 0.05 and |log2 fold change| > 1 highlighted."
+#| fig-alt: "Volcano-shaped scatter of all genes with genes passing the raw p-value cutoff highlighted."
 knitr::include_graphics(fig("volcano_plot.png"))
 ```
+
+Each point in the volcano plot is a gene. Left and right show the size of the change (right is higher in spaceflight), while the y-axis  shows the strength of evidence (higher indicates a smaller p-value). Highlighted genes pass raw p < 0.05 and change at least two-fold; the significant genes in the table below must also pass the stricter adjusted p-value, so there are fewer of them.
 
 ```{r}
 #| label: tbl-top-genes
@@ -97,6 +147,9 @@ sig$symbol <- suppressMessages(AnnotationDbi::mapIds(
 knitr::kable(sig[, c("gene_id", "symbol", "log2FoldChange", "padj")],
              digits = 4, row.names = FALSE)
 ```
+`log2FoldChange` is the change in spaceflight compared with ground control
+(+1 = twice as high, −1 = half); `padj` is the adjusted p-value. Genes without a
+symbol are recent Ensembl genes not yet named in org.Mm.eg.db.
 
 ## Pathways
 
@@ -114,12 +167,20 @@ if (nrow(enrich) > 0) {
 }
 ```
 
+`GeneRatio` is the number of significant genes in the pathway divided by the
+number of significant genes found in any KEGG pathway; `p.adjust` is the
+corrected p-value of the enrichment test. A ratio such as 1/1 means the result
+rests on a single gene, so it points to that gene for follow-up rather than to a
+whole pathway changing.
+
 ```{r}
 #| label: fig-enrich
 #| fig-cap: "Enriched KEGG pathways among the significant genes."
 #| fig-alt: "Dot plot of enriched KEGG pathways coloured by adjusted p-value."
 knitr::include_graphics(fig("kegg_enrichment_dotplot.png"))
 ```
+Each dot is an enriched pathway: its position shows the GeneRatio, its size the
+number of significant genes in it, and its colour the adjusted p-value.
 
 ## Software
 
